@@ -18,7 +18,7 @@ const XLINK = 'http://www.w3.org/1999/xlink';
 const NEUTRAL = 128;
 const MAP_CACHE_SIZE = 48;
 
-export const DEFAULTS = Object.freeze({
+const DEFAULTS = Object.freeze({
   // Lens rectangle in CSS px, relative to the filtered element's border box.
   x: 0,
   y: 0,
@@ -43,7 +43,7 @@ export const DEFAULTS = Object.freeze({
 // attribute update on an existing filter.
 const MAP_KEYS = ['width', 'height', 'radius', 'bezel', 'curvature', 'ior', 'invert', 'specular', 'specularWidth', 'lightAngle'];
 
-export const engine = detectEngine();
+const engine = detectEngine();
 
 function detectEngine() {
   if (typeof navigator === 'undefined') return 'unknown';
@@ -93,7 +93,7 @@ function profileTable(curvature, ior) {
  * Returns { canvas, width, height, scale } — usable by the SVG path (as a data URL) and by WebGL
  * (as a texture), so both renderers share one optical model.
  */
-export function renderLensMap(options = {}, scale = 1) {
+function renderLensMap(options = {}, scale = 1) {
   const p = { ...DEFAULTS, ...options };
   const w = Math.max(2, Math.round(p.width * scale));
   const h = Math.max(2, Math.round(p.height * scale));
@@ -359,7 +359,7 @@ let uid = 0;
  * Lens coordinates are CSS px relative to target's border box; they are converted to fractions of
  * that box internally, and the filter output is clipped to it.
  */
-export function createGlass(target, options = {}) {
+function createGlass(target, options = {}) {
   const base = `lg${++uid}`;
   const mode = options.mode ?? 'content';
   const fallback = options.fallback ?? 'blur(12px) saturate(1.6)';
@@ -548,14 +548,14 @@ function pick(o) {
 /* Motion                                                                                             */
 /* ------------------------------------------------------------------------------------------------ */
 
-export const reducedMotion =
+const reducedMotion =
   typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
 /**
  * Critically-damped-ish spring for lens position and squish. `onUpdate(value, velocity)` runs every
  * frame until the spring settles. Honors prefers-reduced-motion by jumping straight to the target.
  */
-export function createSpring(initial, onUpdate, { stiffness = 520, damping = 38, mass = 1 } = {}) {
+function createSpring(initial, onUpdate, { stiffness = 520, damping = 38, mass = 1 } = {}) {
   let value = initial;
   let velocity = 0;
   let target = initial;
@@ -613,3 +613,5 @@ export function createSpring(initial, onUpdate, { stiffness = 520, damping = 38,
     },
   };
 }
+
+window.__LG={createGlass:createGlass,DEFAULTS:DEFAULTS,engine:engine,renderLensMap:renderLensMap,reducedMotion:reducedMotion,createSpring:createSpring};

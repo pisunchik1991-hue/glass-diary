@@ -404,7 +404,7 @@ function currentPeriod(g){for(var i=0;i<g.marks.length;i++)if(g.marks[i].cur)ret
 function currentAvg(g){var p=currentPeriod(g);return p&&p.avg!=null?p.avg:null}
 function finalOf(g){var p=currentPeriod(g);if(!p)return null;if(p.mark)return p.mark;return p.avg!=null?forecast(p.avg):null}
 function shortTerm(name){var v=name.trim();if(!v)return '';var low=v.toLowerCase();if(low.indexOf('тримест')>=0)return v.split(' ')[0]+' тр.';if(low.indexOf('четверт')>=0)return v.split(' ')[0]+' чт.';if(low.indexOf('полугод')>=0)return v.split(' ')[0]+' п/г';return v.slice(0,14)}
-function detailMarks(g,idx){var avg=currentAvg(g)||4,base=Math.round(avg);var titles=['Контрольная работа','Самостоятельная работа','Ответ на уроке','Домашняя работа','Тест','Практическая работа'];var out=[];var count=4+(idx%3);for(var k=0;k<count;k++){var m=base+(k%3===0?1:(k%3===2?-1:0));m=Math.max(3,Math.min(5,m));out.push({mark:String(m),title:titles[(idx+k)%titles.length],date:addDays(today,-(1+k*4+idx%3))})}return out}
+function detailMarks(g,idx){if(g.detail&&g.detail.length)return g.detail;var avg=currentAvg(g)||4,base=Math.round(avg);var titles=['Контрольная работа','Самостоятельная работа','Ответ на уроке','Домашняя работа','Тест','Практическая работа'];var out=[];var count=4+(idx%3);for(var k=0;k<count;k++){var m=base+(k%3===0?1:(k%3===2?-1:0));m=Math.max(3,Math.min(5,m));out.push({mark:String(m),title:titles[(idx+k)%titles.length],date:addDays(today,-(1+k*4+idx%3))})}return out}
 function hwForLesson(l,key){for(var i=0;i<HOMEWORK.length;i++){var h=HOMEWORK[i];if(h.lessonKey===key&&h.subject===l.subject)return h}return null}
 function lessonProgress(l){var a=l.start.split(':'),b=l.end.split(':');var total=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);var cur=now.getHours()*60+now.getMinutes()-(+a[0]*60+ +a[1]);return total>0?Math.max(0,Math.min(1,cur/total)):0}
 
@@ -414,7 +414,7 @@ function lum(hex){var n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)
 var state={tab:'home',dark:true,accent:4,diaryKey:null};
 try{var saved=JSON.parse(localStorage.getItem('probeTheme')||'null');if(saved){state.dark=saved.dark!==false;state.accent=typeof saved.accent==='number'?saved.accent:state.accent}}catch(e){}
 function hexRgb(hex){var n=parseInt(hex.slice(1),16);return (n>>16&255)+','+(n>>8&255)+','+(n&255)}
-function applyTheme(){root.classList.toggle('light',!state.dark);var p=PALETTES[state.accent]||PALETTES[4];root.style.setProperty('--a1',p.a);root.style.setProperty('--a2',p.b);root.style.setProperty('--aink',lum(p.a)>0.40?'#101318':'#ffffff');root.style.setProperty('--halo1','rgba('+hexRgb(p.a)+','+(state.dark?'.40':'.20')+')');root.style.setProperty('--halo2','rgba('+hexRgb(p.b)+','+(state.dark?'.34':'.16')+')');try{localStorage.setItem('probeTheme',JSON.stringify({dark:state.dark,accent:state.accent}))}catch(e){}}
+function applyTheme(){root.classList.toggle('light',!state.dark);var p=PALETTES[state.accent]||PALETTES[4];root.style.setProperty('--a1',p.a);root.style.setProperty('--a2',p.b);root.style.setProperty('--aink',lum(p.a)>0.40?'#101318':'#ffffff');root.style.setProperty('--halo1','rgba('+hexRgb(p.a)+','+(state.dark?'.40':'.20')+')');root.style.setProperty('--halo2','rgba('+hexRgb(p.b)+','+(state.dark?'.34':'.16')+')');try{localStorage.setItem('probeTheme',JSON.stringify({dark:state.dark,accent:state.accent}))}catch(e){}if(window.Android&&Android.setTheme){try{Android.setTheme(state.dark,state.accent)}catch(e){}}}
 
 /* ---------- markup helpers ---------- */
 function screenHead(title,sub){return '<div class="screenHead"><h1>'+esc(title)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>'}
@@ -435,11 +435,11 @@ function screenChats(){var unread=0;MAIL.forEach(function(m){if(m.unread)unread+
 
 /* ---------- sheets ---------- */
 var sheetSpec=null;
-function filesBlock(list){if(!list||!list.length)return '';return '<div class="label">Файлы</div>'+list.map(function(f){var name=typeof f==='string'?f:f.name;return '<button type="button" class="card file" data-act="file" data-name="'+esc(name)+'"><b>'+esc(name)+'</b><span>Скачать</span></button>'}).join('')}
+function filesBlock(list){if(!list||!list.length)return '';return '<div class="label">Файлы</div>'+list.map(function(f){var name=typeof f==='string'?f:f.name;var fid=(typeof f==='object'&&f&&f.id!=null)?f.id:'';return '<button type="button" class="card file" data-act="file" data-id="'+esc(fid)+'" data-name="'+esc(name)+'"><b>'+esc(name)+'</b><span>Скачать</span></button>'}).join('')}
 function lessonSheetHtml(lesson,hw){var subject=lesson?lesson.subject:(hw?hw.subject:'Задание');var meta=[];if(lesson){meta.push(lesson.start+'–'+lesson.end);if(lesson.room)meta.push(roomLabel(lesson.room));if(lesson.teacher)meta.push(lesson.teacher)}if(hw&&hw.dueDate)meta.push('сдать '+shortDate(hw.dueDate));var body=hw&&(hw.text||hw.title)?linkify(hw.text||hw.title):'Не задано';return '<div class="sheetBar"><button type="button" class="close" data-act="close">Закрыть</button>'+(hw&&hw.mark?'<span class="mark">'+esc(hw.mark)+'</span>':'')+'</div><h2 class="sheetTitle">'+esc(subject)+'</h2><p class="sheetMeta">'+esc(meta.join(' · '))+'</p><div class="label">Домашнее задание</div><div class="bodyText">'+body+'</div>'+filesBlock(hw?hw.attachments:null)}
 function subjectSheetHtml(idx){var g=GRADES[idx];var p=currentPeriod(g);var avg=p&&p.avg!=null?p.avg:null;var fin=finalOf(g);var summary=[avg!=null?'средний '+formatAvg(avg):'',fin?'итог '+fin:'',g.year?'за год '+g.year:''].filter(Boolean).join(' · ')||'Оценки за текущий период';var terms=g.marks.map(function(m){return '<div class="term'+(m.cur?' on':'')+'"><small>'+esc(shortTerm(m.t))+'</small><b>'+(m.mark||(m.avg!=null?formatAvg(m.avg):'—'))+'</b></div>'}).join('');var marks=detailMarks(g,idx);var list=marks.map(function(m){return '<div class="srow"><span class="mk">'+esc(m.mark)+'</span><span class="body"><b>'+esc(m.title)+'</b><small>'+esc(shortDate(m.date))+'</small></span></div>'}).join('');return '<div class="sheetBar"><button type="button" class="close" data-act="close">Закрыть</button>'+(fin?'<span class="mark">'+esc(fin)+'</span>':'')+'</div><h2 class="sheetTitle">'+esc(g.name)+'</h2><p class="sheetMeta">'+esc(summary)+'</p><div class="label">Периоды</div><div class="terms">'+terms+'</div><div class="label">Все оценки</div><div class="card">'+list+'</div>'}
 function mailSheetHtml(id){var m=null;MAIL.forEach(function(x){if(x.id===id)m=x});if(!m)return '';m.unread=false;return '<div class="sheetBar"><button type="button" class="close" data-act="close">Закрыть</button></div><h2 class="sheetTitle">'+esc(m.subject)+'</h2><p class="sheetMeta">'+esc(m.author+' · '+fullDate(m.date))+'</p><div class="label">Сообщение</div><div class="bodyText">'+linkify(m.text)+'</div>'+filesBlock(m.files)}
-function settingsSheetHtml(){var accs=PALETTES.map(function(pal,i){return '<button type="button" class="acc'+(i===state.accent?' on':'')+'" data-act="accent" data-i="'+i+'"><span class="dot" style="background:linear-gradient(145deg,'+pal.a+','+pal.b+')"></span><b>'+esc(pal.name)+'</b>'+(i===state.accent?'<span>✓</span>':'')+'</button>'}).join('');return '<div class="sheetBar"><button type="button" class="close" data-act="close">Готово</button></div><h2 class="sheetTitle">Оформление</h2><div class="label">Тема</div><div class="seg"><button type="button" class="'+(state.dark?'on':'')+'" data-act="theme" data-dark="1">Тёмная</button><button type="button" class="'+(!state.dark?'on':'')+'" data-act="theme" data-dark="0">Светлая</button></div><div class="label">Акцент</div><div>'+accs+'</div><div class="label">Аккаунт</div><button type="button" class="card setrow" data-act="logout"><b>Сменить аккаунт</b><small>'+esc(PROFILE.name+' · '+PROFILE.group)+'</small></button><p class="note" style="margin-top:22px">Пробник · версия 1.1 · данные демонстрационные</p>'}
+function settingsSheetHtml(){var accs=PALETTES.map(function(pal,i){return '<button type="button" class="acc'+(i===state.accent?' on':'')+'" data-act="accent" data-i="'+i+'"><span class="dot" style="background:linear-gradient(145deg,'+pal.a+','+pal.b+')"></span><b>'+esc(pal.name)+'</b>'+(i===state.accent?'<span>✓</span>':'')+'</button>'}).join('');return '<div class="sheetBar"><button type="button" class="close" data-act="close">Готово</button></div><h2 class="sheetTitle">Оформление</h2><div class="label">Тема</div><div class="seg"><button type="button" class="'+(state.dark?'on':'')+'" data-act="theme" data-dark="1">Тёмная</button><button type="button" class="'+(!state.dark?'on':'')+'" data-act="theme" data-dark="0">Светлая</button></div><div class="label">Акцент</div><div>'+accs+'</div><div class="label">Аккаунт</div><button type="button" class="card setrow" data-act="logout"><b>Сменить аккаунт</b><small>'+esc(PROFILE.name+' · '+PROFILE.group)+'</small></button><p class="note" style="margin-top:22px">'+(window.__nativeMode?'Данные Сетевого города':'Пробник · версия 1.1 · данные демонстрационные')+'</p>'}
 function buildSheet(){if(!sheetSpec)return '';if(sheetSpec.type==='settings')return settingsSheetHtml();if(sheetSpec.type==='subject')return subjectSheetHtml(sheetSpec.i);if(sheetSpec.type==='mail')return mailSheetHtml(sheetSpec.id);if(sheetSpec.type==='lesson'){var lesson=null,arr=DAYS[sheetSpec.key]||[];for(var i=0;i<arr.length;i++)if(arr[i].n===sheetSpec.n)lesson=arr[i];return lessonSheetHtml(lesson,lesson?hwForLesson(lesson,sheetSpec.key):null)}if(sheetSpec.type==='hw'){var hw=null;for(var j=0;j<HOMEWORK.length;j++)if(HOMEWORK[j].id===sheetSpec.id)hw=HOMEWORK[j];var lesson=null;if(hw&&hw.lessonKey){var day=DAYS[hw.lessonKey]||[];for(var k=0;k<day.length;k++)if(day[k].subject===hw.subject)lesson=day[k]}return lessonSheetHtml(lesson,hw)}return ''}
 function openSheet(spec){sheetSpec=spec;sheet.innerHTML='<div class="inner">'+buildSheet()+'</div>';if(sheet.hidden){sheet.hidden=false;root.classList.add('locked');try{history.pushState({sheet:1},'')}catch(e){}}}
 function refreshSheet(){if(sheetSpec&&!sheet.hidden)sheet.innerHTML='<div class="inner">'+buildSheet()+'</div>'}
@@ -469,10 +469,10 @@ document.addEventListener('click',function(e){
  if(act==='goDiary'){state.diaryKey=keyOf(evening?tomorrow:today);switchTab('diary',true);return}
  if(act==='theme'){state.dark=el.getAttribute('data-dark')==='1';applyTheme();renderMain();refreshSheet();return}
  if(act==='accent'){state.accent=+el.getAttribute('data-i');applyTheme();renderMain();refreshSheet();return}
- if(act==='logout'){closeSheet();showLogin();return}
+ if(act==='logout'){closeSheet();if(window.Android&&Android.logout){Android.logout()}else{showLogin()}return}
  if(act==='login'){hideLogin();switchTab('home');return}
  if(act==='closeLogin'){hideLogin();return}
- if(act==='file'){toast('Файл скачается в приложении');return}
+ if(act==='file'){var fid=el.getAttribute('data-id'),fname=el.getAttribute('data-name');if(window.Android&&Android.file&&fid){Android.file(fid,fname)}else{toast('Файл недоступен')}return}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
 
@@ -509,6 +509,19 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)clean
 window.addEventListener('blur',cleanHeld);
 window.addEventListener('blur',cancelGrab);
 
+/* ---------- native data ---------- */
+window.__applyNative=function(input){
+ var n=typeof input==='string'?JSON.parse(input):input;if(!n)return;
+ window.__nativeMode=true;
+ if(n.theme){state.dark=n.theme.dark!==false;if(typeof n.theme.accent==='number')state.accent=Math.max(0,Math.min(PALETTES.length-1,n.theme.accent))}
+ if(n.profile){PROFILE={name:n.profile.name||'Ученик',group:n.profile.group||'',school:n.profile.school||'',initials:n.profile.initials||''}}
+ if(n.days){DAYS={};Object.keys(n.days).forEach(function(k){DAYS[k]=(n.days[k]||[]).map(function(l,i){return {n:l.n||i+1,start:l.start||'',end:l.end||'',subject:l.subject||'',room:l.room||'',teacher:l.teacher||'',hasHw:!!l.hasHw,assignmentId:l.assignmentId||0,lessonId:l.lessonId||0}})})}
+ if(n.homework){HOMEWORK=(n.homework||[]).map(function(h){var due=h.due?parseKey(h.due):null;return {id:h.id,subject:h.subject||'',title:h.title||'',text:h.text||'',mark:h.mark||null,attachments:h.attachments||[],dueDate:due,dueKey:h.due||null,lessonKey:h.lessonKey||null}})}
+ if(n.grades){GRADES=(n.grades||[]).map(function(g){return {name:g.name||'',year:g.year||'',subjectId:g.subjectId||0,marks:(g.marks||[]).map(function(m){return {t:m.t||'',termId:m.termId||0,mark:m.mark||null,avg:(m.avg==null?null:+m.avg),cur:!!m.cur}}),detail:(g.detail||[]).map(function(d){return {mark:d.mark||'',title:d.title||'',date:d.date?parseKey(d.date):null}})}})}
+ if(n.mail){MAIL=(n.mail||[]).map(function(m){var d=new Date(m.date);if(isNaN(d.getTime()))d=new Date();return {id:m.id,author:m.author||'',subject:m.subject||'',preview:m.preview||'',date:d,unread:!!m.unread,text:m.text||'',files:m.files||[]}})}
+ applyTheme();renderMain();if(typeof navSetActive==='function')navSetActive(state.tab);if(typeof navCenterLight==='function')navCenterLight();
+};
+
 /* ---------- init ---------- */
 applyTheme();
 renderMain();
@@ -519,7 +532,5 @@ window.__toast=toast;
 window.__probe={state:state,build:function(spec){sheetSpec=spec;return buildSheet()},screens:{home:screenHome,diary:screenDiary,homework:screenHomework,grades:screenGrades,chats:screenChats},data:{DAYS:DAYS,HOMEWORK:HOMEWORK,GRADES:GRADES,MAIL:MAIL},helpers:{forecast:forecast,finalOf:finalOf,currentAvg:currentAvg,formatAvg:formatAvg},switchTab:switchTab};
 })();
 </script>
-<script type="module">
-import('./liquid-glass.js').then(function(m){return window.startSVG(m.createGlass)}).catch(function(e){console.warn(e);window.__toast&&window.__toast('SVG недоступен')});
-else import('./liquid-glass.js').then(function(m){return window.startSVG(m.createGlass)}).catch(function(e){console.warn(e);window.__toast&&window.__toast('SVG недоступен')});
-</script></body></html>
+<script src="liquid-glass.js"></script>
+<script>if(window.__LG&&window.__LG.createGlass){window.startSVG(window.__LG.createGlass)}else{console.warn("SVG недоступен")}</script></body></html>
