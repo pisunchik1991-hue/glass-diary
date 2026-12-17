@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Виджет 2×2 · примеры</title>
+<style>
+:root{--a1:#6EE7B7;--a2:#059669;--ink:#F2F4F7;--muted:#9AA1AC}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:
+ radial-gradient(ellipse 60% 40% at 10% 0%,rgba(110,231,183,.18),transparent 65%),
+ radial-gradient(ellipse 55% 40% at 100% 100%,rgba(5,150,105,.16),transparent 70%),
+ linear-gradient(180deg,#070809,#0b0c0e);
+ color:var(--ink);font:15px/1.35 -apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;padding:22px 16px 60px}
+.wrap{max-width:430px;margin:0 auto}
+h1{font-size:22px;letter-spacing:-.5px;font-weight:750}
+.sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.cell{display:flex;flex-direction:column;gap:7px}
+.cap{font-size:11px;color:var(--muted);letter-spacing:.02em;padding-left:2px}
+.cap b{color:var(--ink);font-weight:650}
+/* glass 2x2 */
+.w{position:relative;overflow:hidden;aspect-ratio:1/1;border-radius:28px;color:var(--ink);padding:14px 14px 13px;
+ background:
+  radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.11),transparent 55%),
+  radial-gradient(90% 80% at 100% 100%,rgba(110,231,183,.18),transparent 62%),
+  linear-gradient(165deg,rgba(38,42,48,.94),rgba(16,18,21,.96));
+ border:1px solid rgba(255,255,255,.13);
+ box-shadow:0 20px 44px -24px #000e, inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(0,0,0,.45);
+ display:flex;flex-direction:column}
+.w:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% -18%,rgba(255,255,255,.17),transparent 70%)}
+.kicker{font-size:9px;letter-spacing:.15em;font-weight:750;color:var(--muted);display:flex;align-items:center;gap:6px;position:relative}
+.kicker .dot{width:5px;height:5px;border-radius:50%;background:var(--a1);box-shadow:0 0 9px var(--a1)}
+.kicker .right{margin-left:auto;letter-spacing:.03em;color:rgba(255,255,255,.42);font-weight:650}
+.subject{font-size:21px;font-weight:770;letter-spacing:-.6px;margin-top:8px;line-height:1.1;position:relative;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:11px;color:var(--muted);margin-top:3px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spacer{flex:1}
+.bar{position:relative;height:4px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:8px}
+.bar i{position:absolute;inset:0 42% 0 0;border-radius:4px;background:linear-gradient(90deg,var(--a2),var(--a1));box-shadow:0 0 12px rgba(110,231,183,.55)}
+.foot{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10.5px;color:var(--muted);position:relative}
+.foot b{color:var(--ink);font-weight:650}
+.foot .right{margin-left:auto;color:rgba(255,255,255,.6);font-weight:600}
+/* ring variant */
+.ring{position:relative;width:58px;height:58px;margin:8px auto 0}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:770;letter-spacing:-.5px}
+.center{text-align:center;margin-top:8px}
+.center .subject{margin-top:0;font-size:19px;display:-webkit-box;-webkit-line-clamp:1}
+.center .meta{margin-top:2px}
+/* next variant */
+.bigtime{font-size:30px;font-weight:780;letter-spacing:-1px;margin-top:6px;position:relative;font-variant-numeric:tabular-nums}
+/* list variant */
+.rows{display:grid;gap:1px;margin-top:7px;position:relative}
+.row{display:grid;grid-template-columns:34px 1fr;gap:7px;align-items:center;padding:5px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row:first-child{border-top:0}
+.row .t{font-size:10px;font-weight:700;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+.row .s{font-size:11.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.now .t{color:var(--a1)}
+.row.now .s{color:#fff}
+/* accent variant */
+.w.accent{background:
+ radial-gradient(130% 100% at 0% 0%,rgba(255,255,255,.22),transparent 55%),
+ linear-gradient(150deg,#34d399,#059669 55%,#065f46);
+ border-color:rgba(255,255,255,.30);color:#04140d}
+.w.accent .kicker{color:rgba(4,20,13,.6)}
+.w.accent .kicker .dot{background:#04140d;box-shadow:none}
+.w.accent .meta{color:rgba(4,20,13,.62)}
+.w.accent .foot{color:rgba(4,20,13,.66)}
+.w.accent .foot b{color:#04140d}
+.w.accent .bar{background:rgba(4,20,13,.16)}
+.w.accent .bar i{background:#04140d;box-shadow:none}
+.hint{color:var(--muted);font-size:11.5px;margin:18px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Виджет 2×2</h1>
+ <div class="sub">Четыре варианта под твой размер. Данные — пример.</div>
+
+ <div class="grid">
+  <div class="cell">
+   <div class="w">
+    <div class="kicker"><i class="dot"></i>СЕЙЧАС<span class="right">3-й</span></div>
+    <div class="subject">География</div>
+    <div class="meta">каб. 24 · до 10:50</div>
+    <div class="spacer"></div>
+    <div class="bar"><i></i></div>
+    <div class="foot"><span>осталось <b>12 мин</b></span></div>
+   </div>
+   <div class="cap"><b>1.</b> Сейчас — крупно предмет</div>
+  </div>
+
+  <div class="cell">
+   <div class="w">
+    <div class="kicker"><i class="dot"></i>ДАЛЬШЕ<span class="right">СР</span></div>
+    <div class="bigtime">11:05</div>
+    <div class="subject" style="font-size:18px;margin-top:2px">ОБЖ</div>
+    <div class="meta">каб. 12 · 45 мин</div>
+    <div class="spacer"></div>
+    <div class="foot"><span>после <b>Географии</b></span></div>
+   </div>
+   <div class="cap"><b>2.</b> Дальше — время крупно</div>
+  </div>
+
+  <div class="cell">
+   <div class="w">
+    <div class="kicker"><i class="dot"></i>СЕЙЧАС<span class="right">3-й</span></div>
+    <div class="ring">
+     <svg width="58" height="58"><circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="4.5"/><circle cx="29" cy="29" r="24" fill="none" stroke="url(#g2)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="62"/><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7B7"/><stop offset="1" stop-color="#059669"/></linearGradient></defs></svg>
+     <b>12м</b>
+    </div>
+    <div class="center">
+     <div class="subject">География</div>
+     <div class="meta">каб. 24</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="foot"><span>до конца урока</span></div>
+   </div>
+   <div class="cap"><b>3.</b> Фокус — кольцо таймера</div>
+  </div>
+
+  <div class="cell">
+   <div class="w">
+    <div class="kicker"><i class="dot"></i>СЕГОДНЯ<span class="right">8</span></div>
+    <div class="rows">
+     <div class="row now"><span class="t">10:10</span><span class="s">География</span></div>
+     <div class="row"><span class="t">11:05</span><span class="s">ОБЖ</span></div>
+     <div class="row"><span class="t">12:00</span><span class="s">Русский</span></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="foot"><span>дальше в <b>11:05</b></span></div>
+   </div>
+   <div class="cap"><b>4.</b> Расписание — 3 урока</div>
+  </div>
+
+  <div class="cell">
+   <div class="w accent">
+    <div class="kicker"><i class="dot"></i>СЕЙЧАС</div>
+    <div class="subject">География</div>
+    <div class="meta">каб. 24 · Павел Андреевич</div>
+    <div class="spacer"></div>
+    <div class="bar"><i></i></div>
+    <div class="foot"><span>до конца <b>12 мин</b></span></div>
+   </div>
+   <div class="cap"><b>5.</b> Акцент — заливка темой</div>
+  </div>
+
+  <div class="cell">
+   <div class="w">
+    <div class="kicker"><i class="dot"></i>СЕЙЧАС<span class="right">3-й</span></div>
+    <div class="subject" style="font-size:18px;margin-top:6px">География</div>
+    <div class="meta">каб. 24 · до 10:50</div>
+    <div class="spacer"></div>
+    <div class="foot" style="margin-top:0"><span>ДЗ</span></div>
+    <div class="meta" style="margin-top:2px;color:#D8DDE5">п. 17, сообщение о портах</div>
+   </div>
+   <div class="cap"><b>6.</b> С ДЗ — задание на виджете</div>
+  </div>
+ </div>
+ <p class="hint">Скажи номер — сделаю его. Могу смешать: например, 1 + кольцо из 3.</p>
+</div>
+</body>
+</html>
