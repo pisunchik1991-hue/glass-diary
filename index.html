@@ -218,15 +218,15 @@ html.light #toast{background:rgba(255,255,255,.96);color:#101720;border-color:rg
 /* bottom navigation with liquid glass lens */
 nav{--i:0;position:fixed;z-index:10;bottom:calc(15px + var(--safe));left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 26px));border-radius:9999px;padding:6px;background:none;box-shadow:0 12px 26px #0007,0 2px 5px #0004;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:visible}
 .base,.base>*{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none}
-.base{overflow:hidden;z-index:-1;background:linear-gradient(180deg,rgba(50,54,61,.5),rgba(15,16,20,.68))}
-.frost{background:linear-gradient(#ffffff16,#0b0c0e55);-webkit-backdrop-filter:blur(20px) saturate(165%);backdrop-filter:blur(20px) saturate(165%)}
+.base{overflow:hidden;z-index:-1;background:linear-gradient(180deg,rgba(50,54,61,.26),rgba(15,16,20,.42))}
+.frost{background:linear-gradient(#ffffff08,#0b0c0e30);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
 .base canvas{display:none}
 nav.webgl .base canvas{display:block}
 nav.webgl .frost{visibility:hidden}
 nav.webgl .base{background:transparent}
-.glint{position:absolute;top:9px;left:0;height:54px;width:84px;border-radius:999px;background:radial-gradient(ellipse at 50% 50%,#ffffff3d,transparent 72%);pointer-events:none;z-index:0;mix-blend-mode:screen;will-change:transform}
-.base:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,#ffffff2e,#14161ba6 42%,#8d959f4d);box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 2px #ffffff66,inset 5px 0 6px -5px #ffffff77,inset -5px 0 6px -5px #ffffff66}
-nav:before{content:'';position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(135deg,#ffffffb0,#ffffff26 38%,#ffffff96 82%,#e8ecf255);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glint{position:absolute;top:9px;left:0;height:54px;width:84px;border-radius:999px;background:radial-gradient(ellipse at 50% 50%,#ffffff1c,transparent 72%);pointer-events:none;z-index:0;mix-blend-mode:screen;will-change:transform}
+.base:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,#ffffff12,#14161b5c 42%,#8d959f1f);box-shadow:inset 0 1px 1px #ffffff59,inset 0 -1px 2px #ffffff2e,inset 5px 0 6px -5px #ffffff38,inset -5px 0 6px -5px #ffffff2e}
+nav:before{content:'';position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(135deg,#ffffff4d,#ffffff12 38%,#ffffff3d 82%,#e8ecf21f);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .track{display:flex;position:relative;height:60px}
 .lens{position:absolute;inset:0;width:20%;border-radius:9999px;transform:translateX(calc(var(--i)*100%));transition:transform .42s cubic-bezier(.2,.9,.24,1.08),opacity .16s;background:linear-gradient(168deg,rgba(255,255,255,.055),rgba(255,255,255,.008) 46%,rgba(255,255,255,.03));-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);box-shadow:0 6px 18px #0004,inset 0 0 2px 1px #ffffff0c,inset 0 0 6px #ffffff0e;pointer-events:none}
 nav.snap .lens{transition:none}
