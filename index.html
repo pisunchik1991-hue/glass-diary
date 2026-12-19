@@ -510,6 +510,7 @@ window.addEventListener('blur',cleanHeld);
 window.addEventListener('blur',cancelGrab);
 
 /* ---------- native data ---------- */
+window.__setInsets=function(t,b){var r=document.documentElement.style;r.setProperty("--safeT",(Math.max(0,Math.round(t)))+"px");r.setProperty("--safe",(Math.max(0,Math.round(b)))+"px")};
 window.__applyNative=function(input,themeArg){
  var n=typeof input==='string'?JSON.parse(input):input;if(!n)return;
  window.__nativeMode=true;
